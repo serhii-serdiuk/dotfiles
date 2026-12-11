@@ -27,6 +27,9 @@ section adds its specifics: how to verify, where facts live, which statements ha
 - Match the surrounding code's comment density and style; don't over-comment. Never restate
   what names or code already say. Comment only what the code cannot express: the meaning of a
   magic value, an upstream or ordering constraint, or a decision that isn't visible locally.
+- A comment must make sense to a reader who never saw the diff that added it: why a change was
+  made belongs in the report or the commit message. Before handing work over, list the comment
+  lines the diff adds and check each one against these rules.
 - Keep comments short and in plain English, with no uncommon abbreviations or slang. Unless the
   surrounding code does otherwise, no trailing `.` on a single-sentence comment.
 - Assume the reader is not a native speaker: prefer everyday verbs (*show, use, ask, query,
@@ -62,3 +65,7 @@ in, and tell me the index now holds a partial version of those files — a
 **Commit messages carry no attribution.** Whenever you are allowed to commit,
 whether I asked in that message or a skill permits it, leave out the
 `Co-Authored-By` line and any other trailer naming Claude.
+
+**Never push, in any repository.** No `git push`, no `gh pr create`, nothing
+that sends commits to a remote — not even after a commit I asked for. Stop at
+the local commit; pushing is mine.
