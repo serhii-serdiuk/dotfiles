@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "type": "command",
+        "bash": "\"$HOME\"/.claude/hooks/claude-md-guard.sh pre copilot",
+        "matcher": "Write|Edit|Bash",
+        "timeoutSec": 10
+      }
+    ],
+    "PostToolUse": [
+      {
+        "type": "command",
+        "bash": "\"$HOME\"/.claude/hooks/claude-md-guard.sh post copilot",
+        "matcher": "Bash",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}

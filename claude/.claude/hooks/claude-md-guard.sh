@@ -15,10 +15,16 @@
 #         edit the pre heuristic missed (an indirect path, a variable, a script).
 #
 # Both passes exit 0 and print nothing when they have nothing to say.
+#
+# GitHub Copilot CLI runs this script too, registered with a second argument `copilot`. Under
+# Claude Code's event names it sends the same input, except that Write/Edit put the path in
+# tool_input.path. On PostToolUse it ignores hookSpecificOutput and reads a top-level
+# additionalContext.
 
 set -u
 
 mode="${1:-pre}"
+host="${2:-claude}"
 payload="$(cat)"
 
 global_doc="$HOME/.claude/CLAUDE.md"
@@ -68,8 +74,12 @@ emit() {  # emit <event> <preamble> <file>
     message="$preamble"
     [ -n "$global" ] && message+=$'\n\n'"Rules for every instruction doc (${global_doc}):"$'\n'"$global"
     [ -n "$own" ] && message+=$'\n\n'"Additions specific to ${file}:"$'\n'"$own"
-    jq -n --arg e "$event" --arg ctx "$message" \
-        '{hookSpecificOutput: {hookEventName: $e, additionalContext: $ctx}}'
+    if [ "$host" = copilot ] && [ "$event" = PostToolUse ]; then
+        jq -n --arg ctx "$message" '{additionalContext: $ctx}'
+    else
+        jq -n --arg e "$event" --arg ctx "$message" \
+            '{hookSpecificOutput: {hookEventName: $e, additionalContext: $ctx}}'
+    fi
     exit 0
 }
 
@@ -97,7 +107,7 @@ fi
 
 case "$tool" in
     Write | Edit)
-        file="$(jqp '.tool_input.file_path // empty')"
+        file="$(jqp '.tool_input.file_path // .tool_input.path // empty')"
         case "$file" in
             */CLAUDE.md | CLAUDE.md | */AGENTS.md | AGENTS.md) ;;
             *) exit 0 ;;
