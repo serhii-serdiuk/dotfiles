@@ -48,7 +48,7 @@ bash -n setup/aux/restore-configs.sh
 
 The script runs `stow_dotfiles` twice in a throwaway home. Pass the moved paths (relative to `$HOME`, e.g. `.gitconfig`) to create them there as plain files first. Expect both runs to succeed, each passed file to become a link with a `.bak` next to it, and every directory from the `mkdir -p` line to stay a real directory.
 
-## 6. CLAUDE.md
+## 6. AGENTS.md
 
 Add an entry to the Layout section only if the package comes with a rule a reader must follow, like `claude/` and `konsave/` there. Ordinary packages are not listed.
 
