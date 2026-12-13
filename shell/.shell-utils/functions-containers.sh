@@ -1,13 +1,24 @@
 # devc <container> [command...]: run a command in a dev container, starting it if needed, or open
 # a login shell there. Uses the host's shell; DEVC_ENGINE=podman for podman containers.
-# Pass commands with &&, | or ; as one quoted argument: devc box 'cd src && make'
+# Pass commands with &&, | or ; as one quoted argument: devc box 'make | tee log'
+# -w <dir> (right after the container) runs the command in that directory: devc box -w src make -j4
 devc() {
     if [ $# -eq 0 ]; then
-        echo "usage: devc <container> [command...]" >&2
+        echo "usage: devc <container> [-w <dir>] [command...]" >&2
         return 2
     fi
     local name=$1
     shift
+
+    local workdir=
+    if [ "$1" = -w ]; then
+        if [ $# -lt 2 ]; then
+            echo "devc: -w needs a directory" >&2
+            return 2
+        fi
+        workdir=$2
+        shift 2
+    fi
 
     local engine=${DEVC_ENGINE:-docker}
 
@@ -49,6 +60,15 @@ devc() {
 
     # The host shell's name only: its path may differ in the container
     local shell=${SHELL##*/}
+
+    if [ -n "$workdir" ]; then
+        local quoted_dir=$(printf '%q' "$workdir")
+        if [ -z "$container_command" ]; then
+            container_command="cd $quoted_dir && exec $shell -l"
+        else
+            container_command="cd $quoted_dir && $container_command"
+        fi
+    fi
     local exec_shell=(devcontainer exec --docker-path "$engine" --workspace-folder "$folder"
         --config "$config" "$shell" -l)
     if [ -z "$container_command" ]; then
